@@ -5,12 +5,7 @@
 
 // Your web app's Firebase configuration
 export const firebaseConfig = {
-  apiKey: "AIzaSyC01048xXKLSMeuNsIR8oXmloK4b4CT81g",
-  authDomain: "voley-app-ccc03.firebaseapp.com",
-  projectId: "voley-app-ccc03",
-  storageBucket: "voley-app-ccc03.firebasestorage.app",
-  messagingSenderId: "983312209567",
-  appId: "1:983312209567:web:c84fa8886ef32868dbf4aa"
+  ASIGNAR DESPUÉS LAS DEPENDENCIAS DE FIREBASE
 };
 
 // Initialize Firebase
