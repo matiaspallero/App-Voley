@@ -1,65 +1,117 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-export const ThemeContext = createContext();
+const THEME_STORAGE_KEY = 'AppTheme';
+
+export const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
   const systemColorScheme = useColorScheme();
-  const [theme, setTheme] = useState(systemColorScheme || 'auto'); // Default to system or auto
+  const [manualTheme, setManualTheme] = useState(null); // 'light' | 'dark' | null (auto)
 
   useEffect(() => {
+    let mounted = true;
     const loadTheme = async () => {
       try {
-        const savedTheme = await AsyncStorage.getItem('appTheme');
-        if (savedTheme) {
-          setTheme(savedTheme);
+        const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+        if (mounted && (savedTheme === 'light' || savedTheme === 'dark')) {
+          setManualTheme(savedTheme);
         }
       } catch (error) {
-        console.error('Failed to load theme from storage', error);
+        console.warn('Error loading theme:', error);
       }
     };
     loadTheme();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const toggleTheme = async () => {
-    const newTheme = theme === 'light' ? 'dark' : 'light';
-    setTheme(newTheme);
+  const isDarkMode = manualTheme ? manualTheme === 'dark' : systemColorScheme === 'dark';
+
+  const toggleTheme = useCallback(async () => {
+    const nextTheme = isDarkMode ? 'light' : 'dark';
+    setManualTheme(nextTheme);
     try {
-      await AsyncStorage.setItem('appTheme', newTheme);
+      await AsyncStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch (error) {
-      console.error('Failed to save theme to storage', error);
+      console.warn('Error saving theme:', error);
     }
-  };
+  }, [isDarkMode]);
 
-  const isDarkMode = theme === 'dark';
+  const colors = useMemo(
+    () => ({
+      // Fondos principales
+      background: isDarkMode ? '#0B0F17' : '#F4F6FA',
+      cardBackground: isDarkMode ? '#141B26' : '#FFFFFF',
+      elevatedBackground: isDarkMode ? '#1C2534' : '#F8FAFC',
+      modalBackground: isDarkMode ? '#141B26' : '#FFFFFF',
+      headerBackground: isDarkMode ? '#141B26' : '#FFFFFF',
+      inputBackground: isDarkMode ? '#1C2534' : '#F1F5F9',
+      expandedBackground: isDarkMode ? '#0F1520' : '#F8FAFC',
 
-  const colors = {
-    background: isDarkMode ? '#1a1a1a' : '#f0f0f0',
-    cardBackground: isDarkMode ? '#333333' : 'white',
-    text: isDarkMode ? 'white' : '#333333',
-    subtleText: isDarkMode ? '#cccccc' : '#666666',
-    border: isDarkMode ? '#555555' : '#cccccc',
-    primary: '#007bff', // Keep primary color consistent
-    danger: '#dc3545',   // Keep danger color consistent
-    success: '#28a745',  // Keep success color consistent
-    buttonBackground: isDarkMode ? '#555555' : '#007bff',
-    buttonText: 'white',
-    inputBackground: isDarkMode ? '#444444' : 'white',
-    inputBorder: isDarkMode ? '#777777' : '#ccc',
-    activeTab: isDarkMode ? '#0056b3' : '#007bff',
-    inactiveTab: isDarkMode ? '#aaaaaa' : 'gray',
-    headerBackground: isDarkMode ? '#222222' : 'white',
-    // Specific for player circles
-    playerCircleBackground: isDarkMode ? '#556B2F' : '#ADD8E6', // Darker green for dark mode
-    playerCircleBorder: isDarkMode ? '#8FBC8F' : '#666',
-    servingPlayerCircleBackground: isDarkMode ? '#6B8E23' : '#4CAF50', // More vibrant green for serving
-    servingPlayerCircleBorder: isDarkMode ? '#9ACD32' : '#2E8B57',
-  };
+      // Textos
+      text: isDarkMode ? '#F8FAFC' : '#0F172A',
+      textSecondary: isDarkMode ? '#94A3B8' : '#475569',
+      textTertiary: isDarkMode ? '#64748B' : '#94A3B8',
+      textSubtle: isDarkMode ? '#64748B' : '#94A3B8',
+      placeholder: isDarkMode ? '#64748B' : '#94A3B8',
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, isDarkMode, colors }}>
-      {children}
-    </ThemeContext.Provider>
+      // Bordes y divisores
+      border: isDarkMode ? '#1E293B' : '#E2E8F0',
+      divider: isDarkMode ? '#1E293B' : '#E2E8F0',
+      inputBorder: isDarkMode ? '#334155' : '#CBD5E1',
+
+      // Botones y acciones
+      buttonPrimary: isDarkMode ? '#3B82F6' : '#2563EB',
+      buttonPrimarySoft: isDarkMode ? 'rgba(59, 130, 246, 0.16)' : 'rgba(37, 99, 235, 0.10)',
+      buttonDanger: isDarkMode ? '#EF4444' : '#DC2626',
+      buttonDangerSoft: isDarkMode ? 'rgba(239, 68, 68, 0.16)' : 'rgba(220, 38, 38, 0.10)',
+      buttonSecondary: isDarkMode ? '#334155' : '#64748B',
+      buttonText: '#FFFFFF',
+      buttonTextSecondary: isDarkMode ? '#E2E8F0' : '#334155',
+
+      // Estados y cancha
+      playerCircle: isDarkMode ? '#1E293B' : '#E0F2FE',
+      playerCircleBorder: isDarkMode ? '#334155' : '#BAE6FD',
+      servingCircle: isDarkMode ? '#10B981' : '#16A34A',
+      courtBackground: isDarkMode ? '#111824' : '#EDF2F7',
+      courtNet: isDarkMode ? '#334155' : '#CBD5E1',
+      successIcon: isDarkMode ? '#10B981' : '#16A34A',
+      success: isDarkMode ? '#10B981' : '#16A34A',
+      danger: isDarkMode ? '#EF4444' : '#DC2626',
+      warning: isDarkMode ? '#F59E0B' : '#D97706',
+
+      // Selector de equipos
+      teamButtonActive: isDarkMode ? '#3B82F6' : '#2563EB',
+      teamButtonInactive: isDarkMode ? '#1C2534' : '#E2E8F0',
+      teamButtonTextActive: '#FFFFFF',
+      teamButtonTextInactive: isDarkMode ? '#94A3B8' : '#475569',
+
+      // Sombras
+      shadowColor: '#000000',
+    }),
+    [isDarkMode]
   );
+
+  const value = useMemo(
+    () => ({
+      theme: isDarkMode ? 'dark' : 'light',
+      isDarkMode,
+      toggleTheme,
+      colors,
+    }),
+    [isDarkMode, toggleTheme, colors]
+  );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+};
+
+export const useAppTheme = () => {
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
+    throw new Error('useAppTheme must be used within a ThemeProvider');
+  }
+  return ctx;
 };

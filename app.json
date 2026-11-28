@@ -19,14 +19,26 @@
         "foregroundImage": "assets/voley-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "package": "com.matiaspallero99.AppVoley"
     },
     "web": {
       "favicon": "assets/voley-icon.png"
     },
     "plugins": [
       "expo-font",
-      "expo-audio"
-    ]
+      "expo-audio",
+      "expo-status-bar",
+      "expo-asset"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d54d408b-42d2-4d7e-bdc0-a9ee275454ba"
+      }
+    }
   }
 }

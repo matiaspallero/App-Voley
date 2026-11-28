@@ -1,5 +1,6 @@
 import React, { useCallback, useState, useRef, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, Image, Pressable, StatusBar, FlatList, Dimensions, Linking, useColorScheme } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Hook para manejar el tema usando la paleta estandarizada
